@@ -13,7 +13,7 @@
     "test": "bun test",
     "check:live": "bun run scripts/check-live.ts",
     "icons": "bun run scripts/icons.ts",
-    "zip": "bun run build && bun run scripts/zip.ts",
+    "zip": "bun run scripts/zip.ts",
     "package": "bun run scripts/package.ts"
   },
   "devDependencies": {
