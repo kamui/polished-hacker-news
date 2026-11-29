@@ -41,6 +41,36 @@ export function browserArg(argv: string[]): Browser {
   return value as Browser;
 }
 
+/** Comment depths the typed-attr() fallback spells out; deeper replies render at this depth. */
+export const FALLBACK_MAX_DEPTH = 32;
+
+/**
+ * HN's username colours that the typed-attr() fallback knows by value. Natively the hue is read
+ * from the font's color attribute (20-base.css), so any colour works; without typed attr() only
+ * these keep their signal, and others take the surrounding text colour.
+ */
+const USERNAME_COLOURS = ["#3c963c"];
+
+/**
+ * Browsers without typed attr() (Firefox before 155, Safari before 27.3) keep the attr()
+ * declarations in 50-comments.css and 20-base.css as unresolvable values, which would leave
+ * threads flat. This block sets the same values from attribute selectors instead, so the page
+ * still lays out in one pass. `force` drops the @supports guard so Chromium can test it.
+ */
+export function attrFallback(force = false): string {
+  const depths = Array.from({ length: FALLBACK_MAX_DEPTH + 1 }, (_, depth) => depth);
+  const rules = [
+    "& tr.comtr td.ind { --phn-depth: 0; }",
+    `& tr.comtr td.ind[indent] { --phn-depth: ${FALLBACK_MAX_DEPTH}; }`,
+    ...depths.map((depth) => `& tr.comtr td.ind[indent="${depth}"] { --phn-depth: ${depth}; }`),
+    ...USERNAME_COLOURS.map(
+      (colour) => `& a[href^="user?id="] font[color="${colour}" i] { color: oklch(from ${colour} var(--phn-signal-l) var(--phn-signal-c) h); }`,
+    ),
+  ].map((rule) => `    ${rule}`);
+  const body = `  html.phn {\n${rules.join("\n")}\n  }`;
+  return force ? `/* typed attr() fallback, forced */\n${body.replace(/^  /gm, "")}` : `@supports not (x: attr(x type(*))) {\n${body}\n}`;
+}
+
 const fontPackages = ["@fontsource-variable/inter", "@fontsource-variable/source-serif-4"];
 /** The "opsz" files carry both the weight and optical-size axes, which font-optical-sizing needs. */
 const fontSheets = ["opsz.css", "opsz-italic.css"];
@@ -89,11 +119,11 @@ async function iconVariables(out: string): Promise<string> {
   return `html.phn {\n${lines.join("\n")}\n}`;
 }
 
-async function styles(out: string, browser: Browser): Promise<void> {
+async function styles(out: string, browser: Browser, forceAttrFallback: boolean): Promise<void> {
   const dir = join(root, "src/styles");
   const files = (await readdir(dir)).filter((f) => f.endsWith(".css")).sort();
   const sheets = await Promise.all(files.map((f) => Bun.file(join(dir, f)).text()));
-  const css = [await fontFaces(out), await iconVariables(out), ...sheets].join("\n\n");
+  const css = [await fontFaces(out), await iconVariables(out), ...sheets, attrFallback(forceAttrFallback)].join("\n\n");
   await Bun.write(join(out, "content.css"), browser === "chrome" ? css : css.replaceAll(CHROME_EXT_URL, ""));
 }
 
@@ -108,13 +138,13 @@ async function scripts(out: string): Promise<void> {
   if (!result.success) throw new AggregateError(result.logs, "Script build failed");
 }
 
-async function build(browser: Browser): Promise<void> {
+async function build(browser: Browser, forceAttrFallback: boolean): Promise<void> {
   const out = distDir(browser);
   await mkdir(out, { recursive: true });
   const source = await Bun.file(join(root, "src/manifest.json")).text();
   const manifest = browser === "chrome" ? source : `${JSON.stringify(manifestFor(browser, JSON.parse(source)), null, 2)}\n`;
   await Promise.all([
-    styles(out, browser),
+    styles(out, browser, forceAttrFallback),
     scripts(out),
     Bun.write(join(out, "manifest.json"), manifest),
     cp(join(root, "src/assets/icons"), join(out, "icons"), { recursive: true }),
@@ -126,11 +156,13 @@ async function build(browser: Browser): Promise<void> {
 
 if (import.meta.main) {
   const browser = browserArg(process.argv);
+  /** --attr-fallback applies the typed-attr() fallback unconditionally, to check it in Chromium. */
+  const forceAttrFallback = process.argv.includes("--attr-fallback");
   await rm(distDir(browser), { recursive: true, force: true });
-  await build(browser);
+  await build(browser, forceAttrFallback);
   if (process.argv.includes("--watch")) {
     for await (const _ of watch(join(root, "src"), { recursive: true })) {
-      await build(browser).catch((error) => console.error(error));
+      await build(browser, forceAttrFallback).catch((error) => console.error(error));
     }
   }
 }

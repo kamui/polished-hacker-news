@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { browserArg, manifestFor } from "../build";
+import { FALLBACK_MAX_DEPTH, attrFallback, browserArg, manifestFor } from "../build";
 
 const base = await Bun.file(new URL("../src/manifest.json", import.meta.url)).json();
 
@@ -45,5 +45,28 @@ describe("browserArg", () => {
   test("refuses a browser it can't build", () => {
     expect(() => browserArg(["bun", "build.ts", "--browser", "edge"])).toThrow(/chrome, firefox, safari/);
     expect(() => browserArg(["bun", "build.ts", "--browser"])).toThrow();
+  });
+});
+
+describe("attrFallback", () => {
+  const depthRules = (css: string) => [...css.matchAll(/td\.ind\[indent="(\d+)"\] \{ --phn-depth: (\d+); \}/g)];
+
+  test("applies only where typed attr() is missing, unless forced", () => {
+    expect(attrFallback()).toStartWith("@supports not (x: attr(x type(*))) {");
+    expect(attrFallback(true)).not.toContain("@supports");
+  });
+
+  test("spells out every depth up to the cap, each to its own value", () => {
+    const rules = depthRules(attrFallback());
+    expect(rules.map((rule) => Number(rule[1]))).toEqual(Array.from({ length: FALLBACK_MAX_DEPTH + 1 }, (_, depth) => depth));
+    expect(rules.every((rule) => rule[1] === rule[2])).toBe(true);
+  });
+
+  test("puts deeper replies at the cap and rows without a depth at zero, before the exact rules", () => {
+    const css = attrFallback();
+    const capped = css.indexOf(`td.ind[indent] { --phn-depth: ${FALLBACK_MAX_DEPTH}; }`);
+    expect(css.indexOf("td.ind { --phn-depth: 0; }")).toBeGreaterThan(-1);
+    expect(capped).toBeGreaterThan(css.indexOf("td.ind { --phn-depth: 0; }"));
+    expect(capped).toBeLessThan(css.indexOf('td.ind[indent="0"]'));
   });
 });

@@ -35,7 +35,8 @@ html.phn {
    * ancestor, so every reply visibly hangs off its parent, with no script and no reflow
    * after load. A line sits in the middle of each step, under that ancestor's collapse button.
    * Levels from 4 down step by --phn-deep-step, which phones narrow so deep replies keep
-   * room for text; railOwner in comments.ts hit-tests the same steps.
+   * room for text; railOwner in comments.ts hit-tests the same steps. Browsers without
+   * typed attr() get --phn-depth from attrFallback in build.ts instead.
    */
   & {
     --phn-deep-step: var(--phn-step);

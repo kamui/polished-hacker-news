@@ -95,7 +95,17 @@ async function storyPage(page: Page, path: string): Promise<void> {
   await open(page, path);
   const info = await page.evaluate(() => {
     const rows = [...document.querySelectorAll<HTMLElement>("tr.athing.comtr")];
-    const step = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--phn-step"));
+    const root = getComputedStyle(document.documentElement);
+    const step = Number.parseFloat(root.getPropertyValue("--phn-step"));
+    const deepStep = Number.parseFloat(root.getPropertyValue("--phn-deep-step"));
+    // Levels from 4 down step by --phn-deep-step (50-comments.css); 32 is the deepest level the
+    // typed-attr() fallback in build.ts spells out.
+    const expectedWidth = (depth: number) => Math.min(depth, 4) * step + Math.max(Math.min(depth, 32) - 4, 0) * deepStep;
+    const misdrawn = rows.filter((row) => {
+      const cell = row.querySelector<HTMLElement>("td.ind");
+      if (!cell || row.getClientRects().length === 0) return false;
+      return Math.abs(cell.getBoundingClientRect().width - expectedWidth(Number(cell.getAttribute("indent")))) >= 1;
+    });
     const nested = rows.find((row) => Number(row.querySelector("td.ind")?.getAttribute("indent")) >= 1);
     const indent = nested?.querySelector<HTMLElement>("td.ind");
     return {
@@ -111,6 +121,8 @@ async function storyPage(page: Page, path: string): Promise<void> {
       withText: rows.filter((row) => row.querySelector(".commtext")).length,
       withAge: rows.filter((row) => row.querySelector(".comhead .age[title]")).length,
       nestedIndent: indent ? indent.getBoundingClientRect().width / Number(indent.getAttribute("indent")) : 0,
+      misdrawn: misdrawn.length,
+      deepest: Math.max(0, ...rows.map((row) => Number(row.querySelector("td.ind")?.getAttribute("indent")) || 0)),
       step,
       title: !!document.querySelector("table.fatitem .titleline > a"),
       storyAuthor: !!document.querySelector('.fatitem .subline > a[href^="user?id="]'),
@@ -125,6 +137,7 @@ async function storyPage(page: Page, path: string): Promise<void> {
   check("comment text present", info.withText >= info.rows * 0.9, `${info.withText}/${info.rows}`);
   check("comment ages carry a timestamp", info.withAge >= info.rows * 0.9, `${info.withAge}/${info.rows}`);
   check("replies indent by one rail step per level", Math.abs(info.nestedIndent - info.step) < 1, `${info.nestedIndent}px vs ${info.step}px`);
+  check("every comment's indent matches its depth", info.misdrawn === 0, `${info.misdrawn} off, deepest ${info.deepest}`);
   check("no sideways overflow on threads", !info.overflow);
 
   const first = page.locator("tr.athing.comtr").first();

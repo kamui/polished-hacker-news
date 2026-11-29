@@ -121,7 +121,8 @@ html.phn {
   /*
    * HN colours some usernames to mark the account (green for a new one, for instance). Keep
    * the hue it chose and take lightness and strength from the theme, so the signal reads on
-   * any background and any colour HN adds later is handled the same way.
+   * any background and any colour HN adds later is handled the same way. Without typed
+   * attr(), only the colours listed in build.ts's attrFallback keep their hue.
    */
   & a[href^="user?id="] font[color] {
     color: oklch(from attr(color type(<color>)) var(--phn-signal-l) var(--phn-signal-c) h);

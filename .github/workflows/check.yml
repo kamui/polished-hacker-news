@@ -35,3 +35,7 @@ jobs:
         run: bun x playwright-core install --with-deps chromium
       - name: Check against the live site, logged out
         run: bun run scripts/check-live.ts
+      # Firefox before 155 and Safari before 27.3 lack typed attr(), so they get comment depth
+      # from the fallback in build.ts. Forcing it here checks that path in Chromium.
+      - name: Check the typed attr() fallback against the live site, logged out
+        run: bun run build.ts --attr-fallback && bun run scripts/check-live.ts
