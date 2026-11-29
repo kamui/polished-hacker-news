@@ -15,9 +15,10 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Page, chromium } from "playwright-core";
+import { distDir } from "../build";
 
 const SITE = "https://news.ycombinator.com/";
-const dist = join(import.meta.dir, "../dist");
+const dist = distDir("chrome");
 const failures: string[] = [];
 const passes: string[] = [];
 

@@ -12,7 +12,7 @@ Write every line and asset here from scratch. "Modern for Hacker News" is propri
 
 ## Styling
 
-- Hacker News's Content-Security-Policy blocks `data:` URLs, and the live check fails on any blocked load. Add an icon by naming its `lucide-static` file in `cssIcons` in `build.ts`, which ships it in `dist/ui/` and exposes `--phn-i-<name>`.
+- Hacker News's Content-Security-Policy blocks `data:` URLs, and the live check fails on any blocked load. Add an icon by naming its `lucide-static` file in `cssIcons` in `build.ts`, which ships it in `dist/<browser>/ui/` and exposes `--phn-i-<name>`.
 - `bun run preview` keeps the `build.ts` it started with. Restart it after editing that file.
 
 ## Changes

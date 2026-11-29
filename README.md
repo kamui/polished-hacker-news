@@ -39,14 +39,15 @@ bun run build
 ```
 
 Open `chrome://extensions` (`edge://extensions` in Edge), turn on Developer mode, choose **Load unpacked**, and select the
-`dist` folder.
+`dist/chrome` folder.
 
 ## Develop
 
 | Command | What it does |
 | --- | --- |
 | `bun run preview` | Serves live Hacker News pages at `http://localhost:4319` with the extension applied, rebuilding and refreshing as `src/` changes. Pages are fetched logged-out and read-only, and cached in `.preview-cache/` for a minute; add `?fresh` to a URL to refetch it at once. |
-| `bun run dev` | Rebuilds `dist/` on change, for use with a loaded unpacked extension. |
+| `bun run dev` | Rebuilds `dist/chrome/` on change, for use with a loaded unpacked extension. |
+| `bun run build -- --browser firefox` | Builds another browser's version into `dist/<browser>/` (`chrome`, the default, `firefox` or `safari`). It also works with `bun run dev`. The Firefox and Safari versions are not finished yet. |
 | `bun test` | Unit tests. |
 | `bun run typecheck` | Type-checks the project. |
 | `bun run check:live` | After a build, loads the extension against the live site and checks the markup it depends on. GitHub Actions run this on relevant commits and daily. |
