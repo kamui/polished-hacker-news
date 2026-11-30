@@ -40,17 +40,26 @@ function freePort(): number {
   return port;
 }
 
-/** Reads a child's output until `done` returns true, then keeps draining it so the child never blocks on a full pipe. */
+/**
+ * Reads a child's output until `done` returns true, then keeps draining it so the child never blocks on a full pipe.
+ * Fails after a minute even if the child stays alive and silent.
+ */
 async function watchOutput(stream: ReadableStream<Uint8Array>, done: (text: string) => boolean, what: string): Promise<void> {
   const reader = stream.getReader();
   const decoder = new TextDecoder();
-  const deadline = Date.now() + 60_000;
+  let timer: Timer | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} did not start within a minute`)), 60_000);
+  });
   let text = "";
-  while (!done(text)) {
-    if (Date.now() > deadline) throw new Error(`${what} did not start within a minute`);
-    const { done: ended, value } = await reader.read();
-    if (ended) throw new Error(`${what} exited before it started`);
-    text += decoder.decode(value, { stream: true });
+  try {
+    while (!done(text)) {
+      const { done: ended, value } = await Promise.race([reader.read(), timeout]);
+      if (ended) throw new Error(`${what} exited before it started`);
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    clearTimeout(timer);
   }
   void (async () => {
     while (!(await reader.read()).done);
