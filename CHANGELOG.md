@@ -12,6 +12,9 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 - A Firefox build, for Firefox 140 or later on desktop and Firefox 142 or later on Android.
   The settings sliders look as they do in Chrome, "Smooth fonts" works on a Mac, and the
   search box has no clear button, since Firefox doesn't draw one.
+- Each release has a Firefox download, `polished-hacker-news-<version>-firefox.zip`, beside the
+  Chrome zip. Until the add-on is on addons.mozilla.org, Firefox can load it from
+  `about:debugging` until it restarts.
 
 ## 0.0.6 (2026-11-14)
 

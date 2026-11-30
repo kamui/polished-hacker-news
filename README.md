@@ -29,9 +29,16 @@ Polished Hacker News is an independent project. It is not affiliated with Y Comb
 
 Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg). Edge can install it from there too, once you allow extensions from other stores when Edge asks.
 
+For Firefox 140 or later, each [release](https://github.com/kamui/polished-hacker-news/releases) has a
+`polished-hacker-news-<version>-firefox.zip`. It is not on addons.mozilla.org yet, so Firefox
+keeps it only until it restarts: open `about:debugging#/runtime/this-firefox`, choose
+**Load Temporary Add-on**, and select the zip.
+
 ## Install from source
 
-Requires [Bun](https://bun.sh) and Chrome or Edge 133 or later.
+Requires [Bun](https://bun.sh) and Chrome or Edge 133 or later. Releases are built with the
+Bun version `packageManager` in `package.json` names; [BUILDING.md](BUILDING.md) has the steps
+that rebuild a release's Firefox zip exactly.
 
 ```sh
 bun install
@@ -58,7 +65,7 @@ does the same in a fresh profile, and `-t firefox-android` loads it on a phone c
 | `bun run lint:firefox` | After a Firefox build, lints `dist/firefox/` with `web-ext lint` as addons.mozilla.org does, failing on warnings too. |
 | `bun run check:firefox` | Checks thread indentation, overflow, collapsing, fonts and icons in Playwright's Firefox at desktop and phone width, through the preview with the Firefox build. `--attr-fallback` forces the typed `attr()` fallback; `FIREFOX_PATH` runs a stock Firefox, such as 140 ESR, instead. Needs `bun x playwright-core install firefox`. |
 | `bun run zip` | Builds `polished-hacker-news.zip` for the Chrome Web Store and Microsoft Edge Add-ons; the listing copy and screenshots are in `store/`. `bun run zip --browser firefox` builds `polished-hacker-news-firefox.zip` instead. |
-| `bun run package` | Builds the release files into `release/`: `polished-hacker-news-<version>.zip`, the two store images, and `notes.md` from that version's `CHANGELOG.md` section. Fails if `package.json` and `src/manifest.json` disagree on the version, the changelog has no section for it, or there are uncommitted changes. |
+| `bun run package` | Builds the release files into `release/`: `polished-hacker-news-<version>.zip` for Chrome and Edge, `polished-hacker-news-<version>-firefox.zip`, the two store images, and `notes.md` from that version's `CHANGELOG.md` section. Fails if Bun isn't the version `package.json` pins, `package.json` and `src/manifest.json` disagree on the version, the changelog has no section for it, there are uncommitted changes, or building Firefox a second time gives different files. |
 | `bun run icons` | Re-renders the icon PNGs, and the store icon, logo and promo tile in `store/`, from the SVGs in `src/assets` (needs a Chromium for `playwright-core`; set `CHROMIUM_PATH`). |
 
 ## Daily check against the live site
@@ -90,10 +97,12 @@ those checks are skipped with a warning.
 
 1. In `CHANGELOG.md`, rename the HEAD section's entries to a `## <version> (<date>)` section. Point its comparison link at `v<version>` instead of `main`, and add a `[Release](…/releases/tag/v<version>)` line before it, as earlier sections do. Start a new HEAD section above it with only `[Changes since <version>](…/compare/v<version>...main)`.
 2. Set the same version in `package.json` and `src/manifest.json`.
-3. Run `bun run package` to check that the files build. Look over `release/notes.md`.
+3. Run `bun run package` to check that the files build. It needs the Bun version `package.json` pins. Look over `release/notes.md`.
 4. Commit to `main`, tag `v<version>`, and push both: `git push origin main v<version>`.
 
-Pushing the tag runs `.github/workflows/release.yml`. It checks that the tag matches the version and is on `main`, runs the type check and tests, runs `bun run package`, and publishes the GitHub release with those files. The store uploads stay manual, using the zip from the release.
+Pushing the tag runs `.github/workflows/release.yml`. It checks that the tag matches the version and is on `main`, runs the type check and tests, runs `bun run package`, and publishes the GitHub release with those files. The store uploads stay manual, using the zips from the release. For addons.mozilla.org, upload the Firefox zip, and when it asks for source code, the release's **Source code (zip)**, which includes [BUILDING.md](BUILDING.md).
+
+Every browser shares one version number and tag, and tags are permanent. A store may skip a version: addons.mozilla.org never accepts a version number twice, so if it rejects one, that number is spent for every browser. Fix the problem by releasing the next version.
 
 ## How it is built
 
