@@ -63,7 +63,9 @@ extension depends on has moved: story and comment authors, vote arrows, comment 
 collapse toggle, the login form.
 
 - `check.yml` runs the logged-out checks, with the type check and unit tests, on every commit
-  that touches the extension's code.
+  that touches the extension's code. It runs them twice: once as built, and once built with
+  `--attr-fallback`, which forces the CSS that browsers without typed `attr()` use for comment
+  depth.
 - `check-daily.yml` runs the full check, signed in, once a day.
 
 To include the logged-in pages, use an account kept for this purpose. Sign in to it in a
