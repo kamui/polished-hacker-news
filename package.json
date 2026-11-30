@@ -12,6 +12,8 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "check:live": "bun run scripts/check-live.ts",
+    "check:firefox": "bun run scripts/check-firefox.ts",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox --warnings-as-errors",
     "icons": "bun run scripts/icons.ts",
     "zip": "bun run scripts/zip.ts",
     "package": "bun run scripts/package.ts"
@@ -24,6 +26,7 @@
     "fflate": "^0.8.3",
     "lucide-static": "^1.72.0",
     "playwright-core": "^1.65.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "web-ext": "^10.8.0"
   }
 }

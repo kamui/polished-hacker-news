@@ -41,16 +41,22 @@ bun run build
 Open `chrome://extensions` (`edge://extensions` in Edge), turn on Developer mode, choose **Load unpacked**, and select the
 `dist/chrome` folder.
 
+For Firefox 140 or later, run `bun run build -- --browser firefox`, open `about:debugging#/runtime/this-firefox`,
+choose **Load Temporary Add-on**, and select `dist/firefox/manifest.json`. `bun x web-ext run --source-dir dist/firefox`
+does the same in a fresh profile, and `-t firefox-android` loads it on a phone connected with adb.
+
 ## Develop
 
 | Command | What it does |
 | --- | --- |
-| `bun run preview` | Serves live Hacker News pages at `http://localhost:4319` with the extension applied, rebuilding and refreshing as `src/` changes. Pages are fetched logged-out and read-only, and cached in `.preview-cache/` for a minute; add `?fresh` to a URL to refetch it at once. |
+| `bun run preview` | Serves live Hacker News pages at `http://localhost:4319` with the extension applied, rebuilding and refreshing as `src/` changes. Pages are fetched logged-out and read-only, and cached in `.preview-cache/` for a minute; add `?fresh` to a URL to refetch it at once. `--browser firefox` serves the Firefox build, and `--attr-fallback` forces the typed `attr()` fallback. |
 | `bun run dev` | Rebuilds `dist/chrome/` on change, for use with a loaded unpacked extension. |
-| `bun run build -- --browser firefox` | Builds another browser's version into `dist/<browser>/` (`chrome`, the default, `firefox` or `safari`). It also works with `bun run dev`. The Firefox and Safari versions are not finished yet. |
+| `bun run build -- --browser firefox` | Builds another browser's version into `dist/<browser>/` (`chrome`, the default, `firefox` or `safari`). It also works with `bun run dev`. The Safari version is not finished yet. |
 | `bun test` | Unit tests. |
 | `bun run typecheck` | Type-checks the project. |
 | `bun run check:live` | After a build, loads the extension against the live site and checks the markup it depends on. GitHub Actions run this on relevant commits and daily. |
+| `bun run lint:firefox` | After a Firefox build, lints `dist/firefox/` with `web-ext lint` as addons.mozilla.org does, failing on warnings too. |
+| `bun run check:firefox` | Checks thread indentation, overflow, collapsing, fonts and icons in Playwright's Firefox at desktop and phone width, through the preview with the Firefox build. `--attr-fallback` forces the typed `attr()` fallback; `FIREFOX_PATH` runs a stock Firefox, such as 140 ESR, instead. Needs `bun x playwright-core install firefox`. |
 | `bun run zip` | Builds `polished-hacker-news.zip` for the Chrome Web Store and Microsoft Edge Add-ons; the listing copy and screenshots are in `store/`. `bun run zip --browser firefox` builds `polished-hacker-news-firefox.zip` instead. |
 | `bun run package` | Builds the release files into `release/`: `polished-hacker-news-<version>.zip`, the two store images, and `notes.md` from that version's `CHANGELOG.md` section. Fails if `package.json` and `src/manifest.json` disagree on the version, the changelog has no section for it, or there are uncommitted changes. |
 | `bun run icons` | Re-renders the icon PNGs, and the store icon, logo and promo tile in `store/`, from the SVGs in `src/assets` (needs a Chromium for `playwright-core`; set `CHROMIUM_PATH`). |
