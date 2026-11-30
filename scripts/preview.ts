@@ -4,6 +4,9 @@
  *
  *   bun run preview            then open http://localhost:4319
  *
+ * `--browser <name>` previews that browser's build instead of Chrome's, and `--attr-fallback`
+ * forces the typed-attr() fallback; both are passed on to build.ts.
+ *
  * Pages are fetched logged-out and read-only, and cached on disk so browsing the preview
  * doesn't lean on news.ycombinator.com. Add ?fresh to any URL to refetch it.
  *
@@ -16,10 +19,11 @@
 import { watch } from "node:fs";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { CHROME_EXT_URL, distDir } from "../build";
+import { CHROME_EXT_URL, browserArg, distDir } from "../build";
 
 const root = join(import.meta.dir, "..");
-const dist = distDir("chrome");
+const browser = browserArg(process.argv);
+const dist = distDir(browser);
 const cacheDir = join(root, ".preview-cache");
 const ORIGIN = "https://news.ycombinator.com";
 const PORT = Number(process.env.PORT ?? 4319);
@@ -42,8 +46,11 @@ const HEAD_INJECT = [
 ].join("");
 
 await mkdir(cacheDir, { recursive: true });
-const builder = Bun.spawn(["bun", "run", join(root, "build.ts"), "--watch"], { stdout: "inherit", stderr: "inherit" });
+const buildArgs = ["--browser", browser, ...(process.argv.includes("--attr-fallback") ? ["--attr-fallback"] : [])];
+const builder = Bun.spawn(["bun", "run", join(root, "build.ts"), "--watch", ...buildArgs], { stdout: "inherit", stderr: "inherit" });
 process.on("exit", () => builder.kill());
+// Exit cleanly on a signal too, so the "exit" handler stops the build watcher.
+for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(0));
 while (!(await Bun.file(join(dist, "content.js")).exists())) await Bun.sleep(50);
 
 const clients = new Set<ReadableStreamDefaultController<string>>();

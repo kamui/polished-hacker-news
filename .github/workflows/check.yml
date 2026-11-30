@@ -1,7 +1,8 @@
 name: Check
 
-# On commits that can change how the extension behaves: type check, unit tests, and the
-# logged-out half of the live-site check. The signed-in half runs daily in check-daily.yml.
+# On commits that can change how the extension behaves: type check, unit tests, the
+# logged-out half of the live-site check, and the Firefox build's lint and layout checks. The
+# signed-in half of the live-site check runs daily in check-daily.yml.
 on:
   push:
     branches: [main]
@@ -9,6 +10,9 @@ on:
       - "src/**"
       - "tests/**"
       - "scripts/check-live.ts"
+      - "scripts/check-firefox.ts"
+      - "scripts/preview.ts"
+      - "scripts/preview-shim.js"
       - "build.ts"
       - "package.json"
       - "bun.lock"
@@ -23,7 +27,7 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: oven-sh/setup-bun@v2
@@ -39,3 +43,19 @@ jobs:
       # from the fallback in build.ts. Forcing it here checks that path in Chromium.
       - name: Check the typed attr() fallback against the live site, logged out
         run: bun run build.ts --attr-fallback && bun run scripts/check-live.ts
+      - name: Lint the Firefox build as addons.mozilla.org does
+        run: bun run build.ts --browser firefox && bun run lint:firefox
+      - name: Install Firefox
+        run: bun x playwright-core install --with-deps firefox
+      - name: Check the layout in current Firefox
+        run: bun run check:firefox
+      - name: Check the layout in current Firefox with the typed attr() fallback forced
+        run: bun run check:firefox --attr-fallback
+      # The oldest Firefox the add-on accepts (strict_min_version in build.ts). It lacks typed
+      # attr(), so it takes the fallback path on its own.
+      - name: Install Firefox 140 ESR
+        run: curl -fsSL https://archive.mozilla.org/pub/firefox/releases/140.0esr/linux-x86_64/en-US/firefox-140.0esr.tar.xz | tar -xJ -C "$RUNNER_TEMP"
+      - name: Check the layout in Firefox 140 ESR
+        run: bun run check:firefox
+        env:
+          FIREFOX_PATH: ${{ runner.temp }}/firefox/firefox

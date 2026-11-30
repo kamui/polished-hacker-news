@@ -4,6 +4,7 @@ html.phn {
 
   &[data-phn-smooth="true"] {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   & body {
