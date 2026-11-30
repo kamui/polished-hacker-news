@@ -5,6 +5,7 @@
   "description": "A calm, readable restyle of Hacker News with threaded comment rails and read tracking.",
   "license": "MIT",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "build": "bun run build.ts",
     "dev": "bun run build.ts --watch",

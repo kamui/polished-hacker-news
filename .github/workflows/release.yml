@@ -18,6 +18,8 @@ jobs:
         with:
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - name: Check the tag
         run: |
@@ -32,7 +34,10 @@ jobs:
           fi
       - run: bun run typecheck
       - run: bun test
+      # Builds the Chrome and Firefox zips, and fails if the Firefox build differs between two runs.
       - run: bun run package
+      # The store uploads, addons.mozilla.org's included, stay manual, so nothing here signs or
+      # submits the add-on.
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}

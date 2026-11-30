@@ -70,3 +70,14 @@ describe("attrFallback", () => {
     expect(capped).toBeLessThan(css.indexOf('td.ind[indent="0"]'));
   });
 });
+
+describe("Bun pin", () => {
+  test("BUILDING.md names no version but the Bun that package.json pins", async () => {
+    const { packageManager } = await Bun.file(new URL("../package.json", import.meta.url)).json();
+    expect(packageManager).toMatch(/^bun@\d+\.\d+\.\d+$/);
+    const building = await Bun.file(new URL("../BUILDING.md", import.meta.url)).text();
+    const named = building.match(/\d+\.\d+\.\d+/g) ?? [];
+    expect(named.length).toBeGreaterThan(0);
+    expect(new Set(named)).toEqual(new Set([packageManager.slice("bun@".length)]));
+  });
+});

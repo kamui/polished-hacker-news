@@ -22,4 +22,8 @@ Write every line and asset here from scratch. "Modern for Hacker News" is propri
 
 ## Releases
 
-Follow the README's Release section. Pushing the `v<version>` tag runs `.github/workflows/release.yml`, which builds the files and publishes the GitHub release, so leave `gh release create` to it. Pushed tags are permanent: fix a bad release by releasing the next version. Chrome Web Store and Edge Add-ons uploads are the maintainer's.
+Follow the README's Release section. Pushing the `v<version>` tag runs `.github/workflows/release.yml`, which builds the files and publishes the GitHub release, so leave `gh release create` to it. Pushed tags are permanent: fix a bad release by releasing the next version. Chrome Web Store, Edge Add-ons and addons.mozilla.org uploads are the maintainer's, so keep `web-ext sign` and store APIs out of CI.
+
+Stores may skip versions. Every browser shares one tag, and addons.mozilla.org refuses a version number it has seen, so a rejection there spends that number for every browser. Fix it by releasing the next version.
+
+Release builds use the Bun version in `package.json`'s `packageManager`, which the workflows read and `BUILDING.md` names for addons.mozilla.org's reviewers. Change it in those two places together.
