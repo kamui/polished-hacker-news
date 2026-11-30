@@ -130,11 +130,40 @@ html.phn {
     appearance: none;
   }
 
+  /* Firefox's own range parts. Each engine drops a rule naming the other's pseudo-elements, so they can't share selectors. */
+  & .phn-range input::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--phn-raised);
+  }
+
+  & .phn-range input::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--phn-accent);
+  }
+
+  & .phn-range input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--phn-text);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  }
+
   & .phn-range input:focus-visible {
     outline: 0;
   }
 
   & .phn-range input:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px var(--phn-surface),
+      0 0 0 5px var(--phn-accent);
+  }
+
+  & .phn-range input:focus-visible::-moz-range-thumb {
     box-shadow:
       0 0 0 3px var(--phn-surface),
       0 0 0 5px var(--phn-accent);

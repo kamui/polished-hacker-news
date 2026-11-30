@@ -1,4 +1,5 @@
 import settingsIcon from "lucide-static/icons/settings-2.svg" with { type: "text" };
+import { svgIcon } from "./icon";
 import { attachPopover, headerEndCell, placeInHeader } from "./popover";
 import {
   RANGES,
@@ -36,7 +37,7 @@ const RANGE_LABELS: Record<RangeKey, { label: string; format: (value: number) =>
   width: { label: "Page width", format: (v) => `${v}px` },
 };
 
-/** Chrome only honours -webkit-font-smoothing on macOS; elsewhere the OS decides and the toggle would do nothing. */
+/** Chrome and Firefox only honour font smoothing on macOS; elsewhere the OS decides and the toggle would do nothing. */
 const canSmoothFonts = navigator.userAgent.includes("Macintosh");
 
 const TOGGLES: ReadonlyArray<readonly [ToggleKey, string]> = [
@@ -153,8 +154,7 @@ export function mountPanel(
   panel.setAttribute("aria-label", "Reading settings");
 
   const toggleButton = el("button", { type: "button", className: "phn-icon-btn phn-settings-btn" });
-  toggleButton.innerHTML = settingsIcon;
-  toggleButton.append(el("span", { textContent: chrome.runtime.getManifest().short_name ?? "" }));
+  toggleButton.append(svgIcon(settingsIcon), el("span", { textContent: chrome.runtime.getManifest().short_name ?? "" }));
   toggleButton.title = "Reading settings";
   toggleButton.setAttribute("aria-label", "Reading settings");
   attachPopover(toggleButton, panel);

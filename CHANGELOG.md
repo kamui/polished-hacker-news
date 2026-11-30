@@ -7,6 +7,12 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 
 [Changes since 0.0.6](https://github.com/kamui/polished-hacker-news/compare/v0.0.6...main)
 
+### Added
+
+- A Firefox build, for Firefox 140 or later on desktop and Firefox 142 or later on Android.
+  The settings sliders look as they do in Chrome, "Smooth fonts" works on a Mac, and the
+  search box has no clear button, since Firefox doesn't draw one.
+
 ## 0.0.6 (2026-11-14)
 
 [Release](https://github.com/kamui/polished-hacker-news/releases/tag/v0.0.6) ·

@@ -1,4 +1,5 @@
 import searchIcon from "lucide-static/icons/search.svg" with { type: "text" };
+import { svgIcon } from "./icon";
 import { attachPopover, placeInHeader } from "./popover";
 
 const ALGOLIA = "https://hn.algolia.com/";
@@ -15,7 +16,7 @@ export function mountSearch(): void {
   button.className = "phn-icon-btn";
   button.title = "Search Hacker News";
   button.setAttribute("aria-label", "Search Hacker News");
-  button.innerHTML = searchIcon;
+  button.append(svgIcon(searchIcon));
 
   const input = document.createElement("input");
   input.type = "search";

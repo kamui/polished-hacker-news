@@ -9,6 +9,7 @@ import {
   moreLinksButton,
   nextComment,
 } from "./hn";
+import { svgIcon } from "./icon";
 
 export interface CommentSummary {
   maxId: number;
@@ -239,7 +240,7 @@ export function initNewCommentNav(): void {
   prev.className = "phn-pill-prev";
   prev.title = "Previous new comment (Shift+N)";
   prev.setAttribute("aria-label", "Previous new comment");
-  prev.innerHTML = arrowUp;
+  prev.append(svgIcon(arrowUp));
   prev.addEventListener("click", () => jump(-1));
 
   const next = document.createElement("button");
@@ -252,8 +253,7 @@ export function initNewCommentNav(): void {
   const noun = document.createElement("span");
   noun.className = "phn-pill-noun";
   noun.textContent = newCount === 1 ? " comment" : " comments";
-  next.append(label, noun);
-  next.insertAdjacentHTML("beforeend", arrowDown);
+  next.append(label, noun, svgIcon(arrowDown));
   const key = document.createElement("kbd");
   key.textContent = "n";
   key.setAttribute("aria-hidden", "true");
