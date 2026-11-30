@@ -14,7 +14,7 @@
  * reached (reported as a warning); 1 a check failed.
  */
 import { type Subprocess, spawn } from "bun";
-import { type BrowserContext, type Page, firefox } from "playwright-core";
+import { type Browser, type BrowserContext, type Locator, type Page, firefox } from "playwright-core";
 
 const forceFallback = process.argv.includes("--attr-fallback");
 const failures: string[] = [];
@@ -37,6 +37,8 @@ function freePort(): number {
 async function startPreview(port: number): Promise<Subprocess<"ignore", "pipe", "inherit">> {
   const args = ["bun", "run", `${import.meta.dir}/preview.ts`, "--browser", "firefox", ...(forceFallback ? ["--attr-fallback"] : [])];
   const preview = spawn(args, { env: { ...process.env, PORT: String(port), HN_COOKIE: "" }, stdout: "pipe", stderr: "inherit" });
+  // Bun leaves spawned processes running when the script exits, even on an error.
+  process.on("exit", () => preview.kill());
   const seen = { built: false, running: false };
   const decoder = new TextDecoder();
   const reader = preview.stdout.getReader();
@@ -71,7 +73,12 @@ async function open(page: Page, base: string, path: string): Promise<void> {
 interface Pass {
   name: string;
   phone: boolean;
+  /** Taps with touch events. Playwright 1.65 implements tap() only on its own Firefox build, not over WebDriver BiDi. */
+  touch: boolean;
 }
+
+const press = (pass: Pass, target: Locator, options?: { position: { x: number; y: number } }) =>
+  pass.touch ? target.tap(options) : target.click(options);
 
 async function frontPage(page: Page, base: string, pass: Pass): Promise<{ story?: string; author?: string }> {
   await open(page, base, "news");
@@ -140,16 +147,15 @@ async function storyPage(page: Page, base: string, pass: Pass, path: string): Pr
   const toggle = first.locator("a.togg");
   const position = { x: info.step / 2, y: 20 };
   const hiddenBefore = await page.locator("tr.comtr.noshow").count();
-  await (pass.phone ? toggle.tap({ position }) : toggle.click({ position }));
+  await press(pass, toggle, { position });
   check(`${pass.name}: collapsing a comment works`, await first.evaluate((row) => row.classList.contains("coll")));
-  await (pass.phone ? toggle.tap({ position }) : toggle.click({ position }));
+  await press(pass, toggle, { position });
   check(
     `${pass.name}: expanding it again works`,
     (await first.evaluate((row) => !row.classList.contains("coll"))) && (await page.locator("tr.comtr.noshow").count()) === hiddenBefore,
   );
 
-  const settings = page.locator(".phn-settings-btn");
-  await (pass.phone ? settings.tap() : settings.click());
+  await press(pass, page.locator(".phn-settings-btn"));
   const panel = await page.evaluate(() => {
     const box = document.querySelector(".phn-panel:not(.phn-search):not([hidden])")?.getBoundingClientRect();
     return box ? { left: box.left, right: box.right, width: document.documentElement.clientWidth } : undefined;
@@ -188,22 +194,24 @@ async function run(context: BrowserContext, base: string, pass: Pass): Promise<v
 const port = freePort();
 const preview = await startPreview(port);
 const executablePath = process.env.FIREFOX_PATH;
-const browser = await firefox.launch(executablePath ? { channel: "moz-firefox", executablePath } : {});
-const version = browser.version();
+let browser: Browser | undefined;
 let unreachable: string | undefined;
 try {
+  browser = await firefox.launch(executablePath ? { channel: "moz-firefox", executablePath } : {});
   const base = `http://localhost:${port}/`;
-  await run(await browser.newContext({ viewport: { width: 1360, height: 900 } }), base, { name: "desktop", phone: false });
-  await run(await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), base, { name: "phone", phone: true });
+  await run(await browser.newContext({ viewport: { width: 1360, height: 900 } }), base, { name: "desktop", phone: false, touch: false });
+  if (executablePath) console.log("phone: tapping with clicks, since Playwright can't send touch events over WebDriver BiDi");
+  const phone = { name: "phone", phone: true, touch: !executablePath };
+  await run(await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), base, phone);
 } catch (error) {
   if (!(error instanceof Unreachable)) throw error;
   unreachable = error.message;
 } finally {
-  await browser.close();
+  await browser?.close();
   preview.kill();
 }
 
-console.log(`${passes.length} checks passed in Firefox ${version}${forceFallback ? " with the typed attr() fallback forced" : ""}`);
+console.log(`${passes.length} checks passed in Firefox ${browser?.version()}${forceFallback ? " with the typed attr() fallback forced" : ""}`);
 for (const failure of failures) console.log(`FAILED: ${failure}`);
 if (unreachable) console.log(`::warning::Hacker News could not be reached, so the Firefox check is incomplete: ${unreachable}`);
 process.exit(failures.length > 0 ? 1 : 0);
