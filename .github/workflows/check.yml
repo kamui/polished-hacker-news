@@ -19,6 +19,7 @@ on:
       - "package.json"
       - "bun.lock"
       - "tsconfig.json"
+      - "BUILDING.md"
       - ".github/workflows/check.yml"
   pull_request:
     paths: *relevant
