@@ -14,7 +14,7 @@
  *
  * Pages are fetched signed out, and every request that isn't a GET is aborted, as in
  * check-live.ts. Exit codes match check-live.ts: 0 all good, or Hacker News could not be
- * reached (reported as a warning); 1 a check failed.
+ * reached (reported as a warning); 1 a check failed, or the browser or preview did.
  */
 import { type Subprocess, spawn } from "bun";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -243,9 +243,12 @@ async function stockFirefox(executable: string): Promise<Engine> {
   };
 }
 
-/** HN rate-limits rapid page loads, which reach the preview as a 502; a load is retried after a growing pause. */
+/**
+ * HN rate-limits rapid page loads, and the preview answers any failed fetch from it with a 502;
+ * such a load is retried after a growing pause. Any other failure is the browser's or the
+ * preview's, so it stops the check rather than passing as Hacker News being unreachable.
+ */
 async function open(tab: Tab, base: string, path: string): Promise<void> {
-  let problem = "";
   for (const pause of [0, 30_000, 90_000]) {
     await Bun.sleep(pause);
     const status = await tab.goto(base + path);
@@ -253,9 +256,9 @@ async function open(tab: Tab, base: string, path: string): Promise<void> {
       await tab.evaluate(() => document.fonts.ready.then(() => true));
       return;
     }
-    problem = `${path}: HTTP ${status || "no response"}`;
+    if (status !== 502) throw new Error(`${path}: ${status ? `HTTP ${status} from the preview` : "the browser got no response from the preview"}`);
   }
-  throw new Unreachable(problem);
+  throw new Unreachable(`${path}: HTTP 502`);
 }
 
 async function frontPage(tab: Tab, base: string, pass: Pass): Promise<{ story?: string; author?: string }> {
