@@ -28,7 +28,7 @@ import { firefox, webkit } from "playwright-core";
 import { browserArg } from "../build";
 
 const browser = browserArg(process.argv);
-if (browser === "chrome") throw new Error("check-layout.ts checks --browser firefox or safari; check-live.ts covers Chrome");
+if (browser !== "firefox" && browser !== "safari") throw new Error("check-layout.ts checks --browser firefox or safari; check-live.ts covers Chrome");
 const browserName = browser === "firefox" ? "Firefox" : "WebKit";
 const forceFallback = process.argv.includes("--attr-fallback");
 const failures: string[] = [];

@@ -51,9 +51,9 @@ jobs:
       # Firefox before 155 and Safari before 27.3 lack typed attr(), so they get comment depth
       # from the fallback in build.ts. Forcing it here checks that path in Chromium.
       - name: Check the typed attr() fallback against the live site, logged out
-        run: bun run build.ts --attr-fallback && bun run scripts/check-live.ts
+        run: bun run build:chrome --attr-fallback && bun run scripts/check-live.ts
       - name: Lint the Firefox build as addons.mozilla.org does
-        run: bun run build.ts --browser firefox && bun run lint:firefox
+        run: bun run build:firefox && bun run lint:firefox
       - name: Install Firefox
         run: bun x playwright-core install --with-deps firefox
       - name: Check the layout in current Firefox

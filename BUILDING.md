@@ -20,7 +20,7 @@ From the root of the source code (the folder with `package.json`):
 ```sh
 npm install -g bun@1.4.5
 bun install --frozen-lockfile
-bun run build.ts --browser firefox
+bun run build:firefox
 ```
 
 The add-on is written to `dist/firefox/`. Its files match those in the release's Firefox zip:
@@ -30,7 +30,7 @@ mkdir release-zip && cd release-zip && unzip ../polished-hacker-news-<version>-f
 diff -r release-zip dist/firefox
 ```
 
-To compare the zip itself, `bun run zip --browser firefox` builds again and packs `dist/firefox/`
+To compare the zip itself, `bun run zip:firefox` builds again and packs `dist/firefox/`
 into `polished-hacker-news-firefox.zip`, which is byte for byte the release's zip.
 
 ## What the build does

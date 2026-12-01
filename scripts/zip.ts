@@ -1,7 +1,7 @@
 /**
  * Builds dist/<browser>/ and packs it into the zip the browser's store accepts, without needing
- * a system zip tool. `bun run zip` packs the Chrome build, which the Chrome Web Store and Edge
- * Add-ons take; `bun run zip --browser firefox` packs Firefox's.
+ * a system zip tool. `bun run zip` packs every browser's build; `bun run zip:chrome`,
+ * `zip:firefox` and `zip:safari` pack one.
  *
  * The zip depends only on the files in it, so the same build always gives the same bytes:
  * entries go in path order, and every entry has the same timestamp.
@@ -9,7 +9,7 @@
 import { readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import { zipSync } from "fflate";
-import { type Browser, browserArg, distDir } from "../build";
+import { BROWSERS, type Browser, browserArg, distDir } from "../build";
 
 const root = join(import.meta.dir, "..");
 
@@ -46,10 +46,12 @@ export async function zipDist(out: string, browser: Browser = "chrome"): Promise
 }
 
 if (import.meta.main) {
-  const browser = browserArg(process.argv);
-  const build = Bun.spawn([process.execPath, "run", join(root, "build.ts"), "--browser", browser], { stdout: "inherit", stderr: "inherit" });
+  const only = browserArg(process.argv);
+  const build = Bun.spawn([process.execPath, "run", join(root, "build.ts"), ...(only ? ["--browser", only] : [])], { stdout: "inherit", stderr: "inherit" });
   if ((await build.exited) !== 0) process.exit(1);
   const { name } = await Bun.file(join(root, "package.json")).json();
-  const out = join(root, browser === "chrome" ? `${name}.zip` : `${name}-${browser}.zip`);
-  console.log(`Wrote ${out} (${await zipDist(out, browser)} files)`);
+  for (const browser of only ? [only] : BROWSERS) {
+    const out = join(root, browser === "chrome" ? `${name}.zip` : `${name}-${browser}.zip`);
+    console.log(`Wrote ${out} (${await zipDist(out, browser)} files)`);
+  }
 }

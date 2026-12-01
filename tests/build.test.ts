@@ -36,8 +36,8 @@ describe("manifestFor", () => {
 });
 
 describe("browserArg", () => {
-  test("defaults to Chrome", () => {
-    expect(browserArg(["bun", "build.ts", "--watch"])).toBe("chrome");
+  test("is undefined without --browser, which means every browser", () => {
+    expect(browserArg(["bun", "build.ts", "--watch"])).toBeUndefined();
   });
 
   test("reads both --browser forms", () => {

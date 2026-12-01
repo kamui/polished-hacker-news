@@ -6,7 +6,7 @@ export type Browser = (typeof BROWSERS)[number];
 
 const root = import.meta.dir;
 
-/** Where `bun run build.ts --browser <browser>` writes the unpacked extension. */
+/** Where `bun run build:<browser>` writes the unpacked extension. */
 export const distDir = (browser: Browser): string => join(root, "dist", browser);
 
 /**
@@ -39,9 +39,10 @@ export function manifestFor(browser: Browser, base: Record<string, unknown>): Re
   };
 }
 
-export function browserArg(argv: string[]): Browser {
+/** The browser named by `--browser`, or undefined when there is none. */
+export function browserArg(argv: string[]): Browser | undefined {
   const at = argv.findIndex((arg) => arg === "--browser" || arg.startsWith("--browser="));
-  if (at === -1) return "chrome";
+  if (at === -1) return undefined;
   const value = argv[at]!.includes("=") ? argv[at]!.slice("--browser=".length) : argv[at + 1];
   if (!BROWSERS.includes(value as Browser)) throw new Error(`--browser must be one of ${BROWSERS.join(", ")}, not ${value}`);
   return value as Browser;
@@ -161,14 +162,17 @@ async function build(browser: Browser, forceAttrFallback: boolean): Promise<void
 }
 
 if (import.meta.main) {
-  const browser = browserArg(process.argv);
+  /** `--browser <name>` builds that browser only; without it, every browser is built. */
+  const only = browserArg(process.argv);
+  const browsers = only ? [only] : BROWSERS;
   /** --attr-fallback applies the typed-attr() fallback unconditionally, to check it in Chromium. */
   const forceAttrFallback = process.argv.includes("--attr-fallback");
-  await rm(distDir(browser), { recursive: true, force: true });
-  await build(browser, forceAttrFallback);
+  const buildAll = () => Promise.all(browsers.map((browser) => build(browser, forceAttrFallback)));
+  await Promise.all(browsers.map((browser) => rm(distDir(browser), { recursive: true, force: true })));
+  await buildAll();
   if (process.argv.includes("--watch")) {
     for await (const _ of watch(join(root, "src"), { recursive: true })) {
-      await build(browser, forceAttrFallback).catch((error) => console.error(error));
+      await buildAll().catch((error) => console.error(error));
     }
   }
 }

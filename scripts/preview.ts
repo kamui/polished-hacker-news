@@ -22,7 +22,7 @@ import { join } from "node:path";
 import { CHROME_EXT_URL, browserArg, distDir } from "../build";
 
 const root = join(import.meta.dir, "..");
-const browser = browserArg(process.argv);
+const browser = browserArg(process.argv) ?? "chrome";
 const dist = distDir(browser);
 const cacheDir = join(root, ".preview-cache");
 const ORIGIN = "https://news.ycombinator.com";
