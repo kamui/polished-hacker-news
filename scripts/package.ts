@@ -94,7 +94,7 @@ ${storeImages.map((image) => `\`${image}\``).join(" and ")} are the images for t
 
 **Firefox.** \`${name}-${version}-firefox.zip\` is for Firefox 140 or later. To try it, open \`about:debugging#/runtime/this-firefox\`, choose **Load Temporary Add-on** and select the zip. Firefox removes it when it restarts, since only add-ons signed by addons.mozilla.org stay installed. [BUILDING.md](https://github.com/kamui/polished-hacker-news/blob/v${version}/BUILDING.md) explains how to rebuild it from this release's source code.
 
-**Safari.** \`${name}-${version}-safari.zip\` is for Safari ${SAFARI_MIN_VERSION} or later. Safari installs extensions from apps, and this zip is what App Store Connect's Safari Web Extension Packager turns into the Mac and iPhone apps.
+**Safari.** \`${name}-${version}-safari.zip\` is for Safari ${SAFARI_MIN_VERSION} or later. Safari installs extensions from apps, and App Store Connect's Safari Web Extension Packager turns this zip into one.
 `,
 );
 
