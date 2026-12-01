@@ -5,7 +5,12 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 
 ## HEAD (unreleased)
 
-[Changes since 0.0.6](https://github.com/kamui/polished-hacker-news/compare/v0.0.6...main)
+[Changes since 0.0.7](https://github.com/kamui/polished-hacker-news/compare/v0.0.7...main)
+
+## 0.0.7 (2026-12-01)
+
+[Release](https://github.com/kamui/polished-hacker-news/releases/tag/v0.0.7) ·
+[Changes since 0.0.6](https://github.com/kamui/polished-hacker-news/compare/v0.0.6...v0.0.7)
 
 ### Added
 
@@ -13,12 +18,12 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
   The settings sliders look as they do in Chrome, "Smooth fonts" works on a Mac, and the
   search box has no clear button, since Firefox doesn't draw one.
 - Each release has a Firefox download, `polished-hacker-news-<version>-firefox.zip`, beside the
-  Chrome zip. Until the add-on is on addons.mozilla.org, Firefox can load it from
+  Chrome zip, the file addons.mozilla.org takes. Firefox can also load it from
   `about:debugging` until it restarts.
 - A Safari build, for Safari 18.2 or later. Each release has
   `polished-hacker-news-<version>-safari.zip`, which App Store Connect packages into the app
-  Safari installs it from; the app isn't on the App Store yet. In Safari, settings stay on
-  each device, and the extension runs on news.ycombinator.com once you allow it there.
+  Safari installs it from. In Safari, settings stay on each device, and the extension runs
+  on news.ycombinator.com once you allow it there.
 
 ## 0.0.6 (2026-11-14)
 
