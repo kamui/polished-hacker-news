@@ -15,7 +15,7 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 - Each release has a Firefox download, `polished-hacker-news-<version>-firefox.zip`, beside the
   Chrome zip. Until the add-on is on addons.mozilla.org, Firefox can load it from
   `about:debugging` until it restarts.
-- A Safari build, for Safari 18.2 or later on Mac, iPhone and iPad. Each release has
+- A Safari build, for Safari 18.2 or later. Each release has
   `polished-hacker-news-<version>-safari.zip`, which App Store Connect packages into the app
   Safari installs it from; the app isn't on the App Store yet. In Safari, settings stay on
   each device, and the extension runs on news.ycombinator.com once you allow it there.

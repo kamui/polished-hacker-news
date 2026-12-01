@@ -35,12 +35,11 @@ For Firefox 140 or later, each [release](https://github.com/kamui/polished-hacke
 keeps it only until it restarts: open `about:debugging#/runtime/this-firefox`, choose
 **Load Temporary Add-on**, and select the zip.
 
-Safari 18.2 or later, on a Mac, iPhone or iPad, installs extensions from apps, and this one
-isn't on the App Store yet. Each release has a `polished-hacker-news-<version>-safari.zip`,
-the file App Store Connect packages into that app. Once it is installed, turn it on in
-Safari's settings, then allow it on news.ycombinator.com. Safari doesn't give an extension
-any site at install: on the site, click the extension's button in the toolbar (on iPhone and
-iPad, in the page menu in the address bar) and choose to always allow it there.
+Safari 18.2 or later installs extensions from apps, and this one isn't on the App Store yet.
+Each release has a `polished-hacker-news-<version>-safari.zip`, the file App Store Connect
+packages into that app. Once it is installed, turn it on in Safari's settings, then allow it
+on news.ycombinator.com. Safari doesn't give an extension any site at install, so allow the
+site when Safari asks, or in the extension's website permissions in Safari's settings.
 
 ## Install from source
 
