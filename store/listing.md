@@ -37,6 +37,12 @@ Open source under the MIT licence: https://github.com/kamui/polished-hacker-news
 
 Polished Hacker News is an independent project. It is not affiliated with Y Combinator or Hacker News.
 
+### Safari
+
+For the App Store, add this paragraph after the one beginning "Private":
+
+After installing, turn on Polished Hacker News in Safari's settings, then allow it on news.ycombinator.com: Safari asks before an extension can run on a site. Your settings stay on each device, since Safari doesn't sync extension storage.
+
 ## Category
 
 Chrome: Tools (or Productivity → Tools). Edge: Productivity.
