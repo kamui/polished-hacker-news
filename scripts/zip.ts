@@ -1,7 +1,7 @@
 /**
  * Builds dist/<browser>/ and packs it into the zip the browser's store accepts, without needing
- * a system zip tool. `bun run zip` packs every browser's build; `bun run zip:chrome`,
- * `zip:firefox` and `zip:safari` pack one.
+ * a system zip tool, writing it to dist/. `bun run zip` packs every browser's build;
+ * `bun run zip:chrome`, `zip:firefox` and `zip:safari` pack one.
  *
  * The zip depends only on the files in it, so the same build always gives the same bytes:
  * entries go in path order, and every entry has the same timestamp.
@@ -51,7 +51,7 @@ if (import.meta.main) {
   if ((await build.exited) !== 0) process.exit(1);
   const { name } = await Bun.file(join(root, "package.json")).json();
   for (const browser of only ? [only] : BROWSERS) {
-    const out = join(root, browser === "chrome" ? `${name}.zip` : `${name}-${browser}.zip`);
+    const out = join(root, "dist", browser === "chrome" ? `${name}.zip` : `${name}-${browser}.zip`);
     console.log(`Wrote ${out} (${await zipDist(out, browser)} files)`);
   }
 }

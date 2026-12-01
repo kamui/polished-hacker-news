@@ -1,7 +1,7 @@
 # Store listing
 
 Copy for the Chrome Web Store and Microsoft Edge Add-ons dashboards. Both stores take the same
-`polished-hacker-news.zip` (`bun run zip:chrome`) and the 1280×800 screenshots in this folder.
+`dist/polished-hacker-news.zip` (`bun run zip:chrome`) and the 1280×800 screenshots in this folder.
 
 | File | Where it goes |
 | --- | --- |

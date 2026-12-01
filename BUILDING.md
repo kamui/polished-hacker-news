@@ -31,7 +31,7 @@ diff -r release-zip dist/firefox
 ```
 
 To compare the zip itself, `bun run zip:firefox` builds again and packs `dist/firefox/`
-into `polished-hacker-news-firefox.zip`, which is byte for byte the release's zip.
+into `dist/polished-hacker-news-firefox.zip`, which is byte for byte the release's zip.
 
 ## What the build does
 
