@@ -158,15 +158,18 @@ html.phn {
   /*
    * Each item draws the dot that separates it from the one before inside the gap it follows.
    * The line clips its own left edge, so wherever the line wraps, the dot that would start the
-   * new line falls outside and only dots between items show. The clip margin keeps focus rings.
+   * new line falls outside and only dots between items show. The padding moves that edge 4px
+   * left of the items, which keeps their focus rings and still hides the dots; the margin puts
+   * the items back where they were. Safari has no overflow-clip-margin, which would do the same.
    */
   & .subline {
     --phn-meta-gap: 15px;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    margin-left: -4px;
+    padding-left: 4px;
     overflow-x: clip;
-    overflow-clip-margin: 4px;
   }
 
   & .subline > *,
