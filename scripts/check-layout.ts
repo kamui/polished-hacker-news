@@ -1,16 +1,20 @@
 /**
- * Layout check in Firefox. Serves live Hacker News pages through scripts/preview.ts with the
- * Firefox build's CSS and JS, then checks thread indentation, sideways overflow, collapsing,
- * and that fonts and icon masks resolve, at desktop width and at phone width with touch.
- * The phone pass stands in for Firefox for Android, which can't be driven from here.
+ * Layout check in Firefox or Safari's engine, WebKit. Serves live Hacker News pages through
+ * scripts/preview.ts with that browser's build of the CSS and JS, then checks thread
+ * indentation, sideways overflow, collapsing, and that fonts and icon masks resolve, at desktop
+ * width and at phone width with touch. The phone pass stands in for Firefox for Android and
+ * Safari on iPhone, which can't be driven from here.
  *
  *   bun run check:firefox                    Playwright's Firefox
- *   bun run check:firefox --attr-fallback    forces the typed-attr() fallback (build.ts)
+ *   bun run check:safari                     Playwright's WebKit
+ *   add --attr-fallback to either            forces the typed-attr() fallback (build.ts)
  *   FIREFOX_PATH=/path/to/firefox bun run check:firefox
  *                                            a stock Firefox, such as 140 ESR, over WebDriver BiDi
  *
  * Playwright only drives Firefox releases close to its own build (1.65 sends BiDi commands
  * that Firefox 140 rejects), so a stock Firefox is driven over WebDriver BiDi directly.
+ * Playwright's WebKit is not Safari, and can't load a Safari extension, so it checks the CSS
+ * and scripts through the preview; the extension itself is checked in Safari by hand.
  *
  * Pages are fetched signed out, and every request that isn't a GET is aborted, as in
  * check-live.ts. Exit codes match check-live.ts: 0 all good, or Hacker News could not be
@@ -20,8 +24,12 @@ import { type Subprocess, spawn } from "bun";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { firefox } from "playwright-core";
+import { firefox, webkit } from "playwright-core";
+import { browserArg } from "../build";
 
+const browser = browserArg(process.argv);
+if (browser === "chrome") throw new Error("check-layout.ts checks --browser firefox or safari; check-live.ts covers Chrome");
+const browserName = browser === "firefox" ? "Firefox" : "WebKit";
 const forceFallback = process.argv.includes("--attr-fallback");
 const failures: string[] = [];
 const passes: string[] = [];
@@ -66,9 +74,9 @@ async function watchOutput(stream: ReadableStream<Uint8Array>, done: (text: stri
   })();
 }
 
-/** Starts the preview on the Firefox build and resolves once both the server and the build are up. */
+/** Starts the preview on the browser's build and resolves once both the server and the build are up. */
 async function startPreview(port: number): Promise<Subprocess<"ignore", "pipe", "inherit">> {
-  const args = ["bun", "run", `${import.meta.dir}/preview.ts`, "--browser", "firefox", ...(forceFallback ? ["--attr-fallback"] : [])];
+  const args = ["bun", "run", `${import.meta.dir}/preview.ts`, "--browser", browser, ...(forceFallback ? ["--attr-fallback"] : [])];
   const preview = spawn(args, { env: { ...process.env, PORT: String(port), HN_COOKIE: "" }, stdout: "pipe", stderr: "inherit" });
   // Bun leaves spawned processes running when the script exits, even on an error.
   process.on("exit", () => preview.kill());
@@ -102,12 +110,12 @@ interface Engine {
   close(): Promise<void>;
 }
 
-async function playwrightFirefox(): Promise<Engine> {
-  const browser = await firefox.launch();
+async function playwrightEngine(): Promise<Engine> {
+  const engine = await (browser === "firefox" ? firefox : webkit).launch();
   return {
-    version: browser.version(),
+    version: engine.version(),
     async open(pass) {
-      const context = await browser.newContext({ viewport: pass.viewport, hasTouch: pass.phone });
+      const context = await engine.newContext({ viewport: pass.viewport, hasTouch: pass.phone });
       // Nothing here may change anything on Hacker News: only GETs leave the browser.
       await context.route("**/*", (route) => (route.request().method() === "GET" ? route.continue() : route.abort()));
       const page = await context.newPage();
@@ -125,7 +133,7 @@ async function playwrightFirefox(): Promise<Engine> {
         close: () => context.close(),
       };
     },
-    close: () => browser.close(),
+    close: () => engine.close(),
   };
 }
 
@@ -380,11 +388,11 @@ async function run(engine: Engine, base: string, pass: Pass): Promise<void> {
 
 const port = freePort();
 const preview = await startPreview(port);
-const executable = process.env.FIREFOX_PATH;
+const executable = browser === "firefox" ? process.env.FIREFOX_PATH : undefined;
 let engine: Engine | undefined;
 let unreachable: string | undefined;
 try {
-  engine = executable ? await stockFirefox(executable) : await playwrightFirefox();
+  engine = executable ? await stockFirefox(executable) : await playwrightEngine();
   const base = `http://localhost:${port}/`;
   await run(engine, base, { name: "desktop", phone: false, viewport: { width: 1360, height: 900 } });
   await run(engine, base, { name: "phone", phone: true, viewport: { width: 390, height: 844 } });
@@ -396,7 +404,7 @@ try {
   preview.kill();
 }
 
-console.log(`${passes.length} checks passed in Firefox ${engine?.version}${forceFallback ? " with the typed attr() fallback forced" : ""}`);
+console.log(`${passes.length} checks passed in ${browserName} ${engine?.version}${forceFallback ? " with the typed attr() fallback forced" : ""}`);
 for (const failure of failures) console.log(`FAILED: ${failure}`);
-if (unreachable) console.log(`::warning::Hacker News could not be reached, so the Firefox check is incomplete: ${unreachable}`);
+if (unreachable) console.log(`::warning::Hacker News could not be reached, so the ${browserName} check is incomplete: ${unreachable}`);
 process.exit(failures.length > 0 ? 1 : 0);

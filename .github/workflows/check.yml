@@ -1,8 +1,9 @@
 name: Check
 
 # On commits that can change how the extension behaves: type check, unit tests, release
-# packaging, the logged-out half of the live-site check, and the Firefox build's lint and
-# layout checks. The signed-in half of the live-site check runs daily in check-daily.yml.
+# packaging, the logged-out half of the live-site check, the Firefox build's lint and layout
+# checks, and the Safari build's layout check in WebKit. The signed-in half of the live-site
+# check runs daily in check-daily.yml.
 on:
   push:
     branches: [main]
@@ -10,7 +11,7 @@ on:
       - "src/**"
       - "tests/**"
       - "scripts/check-live.ts"
-      - "scripts/check-firefox.ts"
+      - "scripts/check-layout.ts"
       - "scripts/preview.ts"
       - "scripts/preview-shim.js"
       - "scripts/package.ts"
@@ -67,3 +68,11 @@ jobs:
         run: bun run check:firefox
         env:
           FIREFOX_PATH: ${{ runner.temp }}/firefox/firefox
+      # Playwright's WebKit stands in for Safari, which can't be driven from Linux. Safari before
+      # 27.3 lacks typed attr(), so the forced fallback is the path most Safari users take.
+      - name: Install WebKit
+        run: bun x playwright-core install --with-deps webkit
+      - name: Check the layout in WebKit
+        run: bun run check:safari
+      - name: Check the layout in WebKit with the typed attr() fallback forced
+        run: bun run check:safari --attr-fallback
