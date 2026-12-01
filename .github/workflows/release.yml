@@ -34,7 +34,7 @@ jobs:
           fi
       - run: bun run typecheck
       - run: bun test
-      # Builds the Chrome and Firefox zips, and fails if the Firefox build differs between two runs.
+      # Builds the Chrome, Firefox and Safari zips, and fails if the Firefox build differs between two runs.
       - run: bun run package
       # The store uploads, addons.mozilla.org's included, stay manual, so nothing here signs or
       # submits the add-on.

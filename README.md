@@ -12,7 +12,8 @@ Polished Hacker News is an independent project. It is not affiliated with Y Comb
 - **Themes.** Light, Classic, Slate, Dark and Black, with an option to follow the system's
   light or dark setting.
 - **Type.** Inter or Source Serif 4, with live sliders for text size, line spacing and page
-  width. Settings sync with your browser profile and survive updates.
+  width. Settings sync with your browser profile and survive updates. Safari keeps them on
+  each device, since it doesn't sync extension storage.
 - **Comment threads.** Each comment has a rail down to its last reply, with a curved connector
   into every reply. Click a rail, or the round button at its top, to collapse that thread.
   Pointing at a rail lights up the whole thread. A collapsed comment shrinks to one line with
@@ -33,6 +34,12 @@ For Firefox 140 or later, each [release](https://github.com/kamui/polished-hacke
 `polished-hacker-news-<version>-firefox.zip`. It is not on addons.mozilla.org yet, so Firefox
 keeps it only until it restarts: open `about:debugging#/runtime/this-firefox`, choose
 **Load Temporary Add-on**, and select the zip.
+
+Safari 18.2 or later installs extensions from apps, and this one isn't on the App Store yet.
+Each release has a `polished-hacker-news-<version>-safari.zip`, the file App Store Connect
+packages into that app. Once it is installed, turn it on in Safari's settings, then allow it
+on news.ycombinator.com. Safari doesn't give an extension any site at install, so allow the
+site when Safari asks, or in the extension's website permissions in Safari's settings.
 
 ## Install from source
 
@@ -56,16 +63,17 @@ does the same in a fresh profile, and `-t firefox-android` loads it on a phone c
 
 | Command | What it does |
 | --- | --- |
-| `bun run preview` | Serves live Hacker News pages at `http://localhost:4319` with the extension applied, rebuilding and refreshing as `src/` changes. Pages are fetched logged-out and read-only, and cached in `.preview-cache/` for a minute; add `?fresh` to a URL to refetch it at once. `--browser firefox` serves the Firefox build, and `--attr-fallback` forces the typed `attr()` fallback. |
+| `bun run preview` | Serves live Hacker News pages at `http://localhost:4319` with the extension applied, rebuilding and refreshing as `src/` changes. Pages are fetched logged-out and read-only, and cached in `.preview-cache/` for a minute; add `?fresh` to a URL to refetch it at once. `--browser firefox` or `--browser safari` serves that browser's build, and `--attr-fallback` forces the typed `attr()` fallback. |
 | `bun run dev` | Rebuilds `dist/chrome/` on change, for use with a loaded unpacked extension. |
-| `bun run build -- --browser firefox` | Builds another browser's version into `dist/<browser>/` (`chrome`, the default, `firefox` or `safari`). It also works with `bun run dev`. The Safari version is not finished yet. |
+| `bun run build -- --browser firefox` | Builds another browser's version into `dist/<browser>/` (`chrome`, the default, `firefox` or `safari`). It also works with `bun run dev`. |
 | `bun test` | Unit tests. |
 | `bun run typecheck` | Type-checks the project. |
 | `bun run check:live` | After a build, loads the extension against the live site and checks the markup it depends on. GitHub Actions run this on relevant commits and daily. |
 | `bun run lint:firefox` | After a Firefox build, lints `dist/firefox/` with `web-ext lint` as addons.mozilla.org does, failing on warnings too. |
 | `bun run check:firefox` | Checks thread indentation, overflow, collapsing, fonts and icons in Playwright's Firefox at desktop and phone width, through the preview with the Firefox build. `--attr-fallback` forces the typed `attr()` fallback; `FIREFOX_PATH` runs a stock Firefox, such as 140 ESR, instead. Needs `bun x playwright-core install firefox`. |
+| `bun run check:safari` | The same checks in Playwright's WebKit, the engine Safari uses, through the preview with the Safari build. `--attr-fallback` forces the typed `attr()` fallback, which Safari before 27.3 uses. Playwright can't load a Safari extension, so check the installed app in Safari by hand. Needs `bun x playwright-core install webkit`. |
 | `bun run zip` | Builds `polished-hacker-news.zip` for the Chrome Web Store and Microsoft Edge Add-ons; the listing copy and screenshots are in `store/`. `bun run zip --browser firefox` builds `polished-hacker-news-firefox.zip` instead. |
-| `bun run package` | Builds the release files into `release/`: `polished-hacker-news-<version>.zip` for Chrome and Edge, `polished-hacker-news-<version>-firefox.zip`, the two store images, and `notes.md` from that version's `CHANGELOG.md` section. Fails if Bun isn't the version `package.json` pins, `package.json` and `src/manifest.json` disagree on the version, the changelog has no section for it, there are uncommitted changes, or building Firefox a second time gives different files. |
+| `bun run package` | Builds the release files into `release/`: `polished-hacker-news-<version>.zip` for Chrome and Edge, `polished-hacker-news-<version>-firefox.zip`, `polished-hacker-news-<version>-safari.zip`, the two store images, and `notes.md` from that version's `CHANGELOG.md` section. Fails if Bun isn't the version `package.json` pins, `package.json` and `src/manifest.json` disagree on the version, the changelog has no section for it, there are uncommitted changes, or building Firefox a second time gives different files. |
 | `bun run icons` | Re-renders the icon PNGs, and the store icon, logo and promo tile in `store/`, from the SVGs in `src/assets` (needs a Chromium for `playwright-core`; set `CHROMIUM_PATH`). |
 
 ## Daily check against the live site
@@ -100,7 +108,7 @@ those checks are skipped with a warning.
 3. Run `bun run package` to check that the files build. It needs the Bun version `package.json` pins. Look over `release/notes.md`.
 4. Commit to `main`, tag `v<version>`, and push both: `git push origin main v<version>`.
 
-Pushing the tag runs `.github/workflows/release.yml`. It checks that the tag matches the version and is on `main`, runs the type check and tests, runs `bun run package`, and publishes the GitHub release with those files. The store uploads stay manual, using the zips from the release. For addons.mozilla.org, upload the Firefox zip, and when it asks for source code, the release's **Source code (zip)**, which includes [BUILDING.md](BUILDING.md).
+Pushing the tag runs `.github/workflows/release.yml`. It checks that the tag matches the version and is on `main`, runs the type check and tests, runs `bun run package`, and publishes the GitHub release with those files. The store uploads stay manual, using the zips from the release. For addons.mozilla.org, upload the Firefox zip, and when it asks for source code, the release's **Source code (zip)**, which includes [BUILDING.md](BUILDING.md). For Safari, give the Safari zip to App Store Connect's Safari Web Extension Packager, which builds the Mac and iOS apps, then submit them for App Store review.
 
 Every browser shares one version number and tag, and tags are permanent. A store may skip a version: addons.mozilla.org never accepts a version number twice, so if it rejects one, that number is spent for every browser. Fix the problem by releasing the next version.
 
@@ -126,7 +134,7 @@ other extensions keep working.
 ## Privacy
 
 Polished Hacker News makes no network requests and collects nothing. Display settings are stored with
-`chrome.storage.sync`; the ids of stories you have opened, with the comment count and newest
+`chrome.storage.sync`, which Safari keeps on the device; the ids of stories you have opened, with the comment count and newest
 comment id at your last visit, are stored locally with `chrome.storage.local` and dropped after
 120 days without a visit. The only permission it asks for is `storage`.
 

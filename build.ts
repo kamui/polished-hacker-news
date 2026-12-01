@@ -19,11 +19,17 @@ export const CHROME_EXT_URL = "chrome-extension://__MSG_@@extension_id__/";
 
 const FIREFOX_ID = "polished-hacker-news@jackchu.com";
 
+/**
+ * The oldest Safari the extension supports: `scrollbar-width` arrived in 18.2. Every Safari
+ * before 27.3 lacks typed attr() and takes attrFallback() below.
+ */
+export const SAFARI_MIN_VERSION = "18.2";
+
 /** src/manifest.json is written for Chrome; the other browsers get their own keys on top. */
 export function manifestFor(browser: Browser, base: Record<string, unknown>): Record<string, unknown> {
   if (browser === "chrome") return base;
   const { minimum_chrome_version: _, ...rest } = base;
-  if (browser === "safari") return rest;
+  if (browser === "safari") return { ...rest, browser_specific_settings: { safari: { strict_min_version: SAFARI_MIN_VERSION } } };
   return {
     ...rest,
     browser_specific_settings: {
