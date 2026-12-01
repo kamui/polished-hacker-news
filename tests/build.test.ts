@@ -27,8 +27,11 @@ describe("manifestFor", () => {
     expect(id).toMatch(/^[a-z0-9-._]*@[a-z0-9-._]+$/i);
   });
 
-  test("drops Chrome's version floor for Safari", () => {
-    expect(manifestFor("safari", base)).not.toHaveProperty("minimum_chrome_version");
+  test("gives Safari its version floor and none of Chrome's or Firefox's keys", () => {
+    const safari = manifestFor("safari", base);
+    expect(safari).not.toHaveProperty("minimum_chrome_version");
+    expect(safari.browser_specific_settings).toEqual({ safari: { strict_min_version: "18.2" } });
+    expect(safari.content_scripts).toEqual(base.content_scripts);
   });
 });
 
