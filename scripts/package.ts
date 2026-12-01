@@ -1,6 +1,6 @@
 /**
- * Writes everything a release needs to release/: the Chrome and Firefox zips named for the
- * version, the store images, and notes.md taken from that version's CHANGELOG section. Run
+ * Writes everything a release needs to release/: the Chrome, Firefox and Safari zips named for
+ * the version, the store images, and notes.md taken from that version's CHANGELOG section. Run
  * after the version bump is committed. It builds each zip itself, and refuses to package with
  * a Bun other than the one package.json pins, mismatched versions, a version the changelog
  * doesn't describe, a comparison link that doesn't end at the version's tag, uncommitted
@@ -9,7 +9,7 @@
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
-import type { Browser } from "../build";
+import { type Browser, SAFARI_MIN_VERSION } from "../build";
 import { distFiles, zipFiles } from "./zip";
 
 const root = join(import.meta.dir, "..");
@@ -57,6 +57,7 @@ async function build(browser: Browser): Promise<Map<string, Uint8Array>> {
 }
 
 const chrome = await build("chrome");
+const safari = await build("safari");
 const firefox = await build("firefox");
 // Firefox's reviewers must be able to rebuild the zip byte for byte, so a build that varies
 // from one run to the next can't be released.
@@ -71,6 +72,7 @@ await mkdir(out);
 const zips: [string, Map<string, Uint8Array>][] = [
   [`${name}-${version}.zip`, chrome],
   [`${name}-${version}-firefox.zip`, firefox],
+  [`${name}-${version}-safari.zip`, safari],
 ];
 for (const [file, files] of zips) {
   const zip = zipFiles(files);
@@ -91,6 +93,8 @@ ${storeImages.map((image) => `\`${image}\``).join(" and ")} are the images for t
 **Install.** Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg). To load this version by hand instead, download \`${name}-${version}.zip\`, unzip it, open \`chrome://extensions\` (or \`edge://extensions\`), turn on Developer mode, choose **Load unpacked** and select the unzipped folder.
 
 **Firefox.** \`${name}-${version}-firefox.zip\` is for Firefox 140 or later. To try it, open \`about:debugging#/runtime/this-firefox\`, choose **Load Temporary Add-on** and select the zip. Firefox removes it when it restarts, since only add-ons signed by addons.mozilla.org stay installed. [BUILDING.md](https://github.com/kamui/polished-hacker-news/blob/v${version}/BUILDING.md) explains how to rebuild it from this release's source code.
+
+**Safari.** \`${name}-${version}-safari.zip\` is for Safari ${SAFARI_MIN_VERSION} or later. Safari installs extensions from apps, and this zip is what App Store Connect's Safari Web Extension Packager turns into the Mac and iPhone apps.
 `,
 );
 
