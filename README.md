@@ -1,5 +1,7 @@
 # Polished Hacker News
 
+![Hacker News's Show HN list in the Classic theme, behind a story's comment threads in the Black theme with the settings panel open](.github/header.png)
+
 A browser extension that restyles [Hacker News](https://news.ycombinator.com) for reading: dark
 themes down to true black, clear comment threads, and markers for what you have read and what
 is new. It changes how the site looks and adds a few conveniences; it does not replace the
