@@ -51,7 +51,7 @@ if (import.meta.main) {
   if ((await build.exited) !== 0) process.exit(1);
   const { name } = await Bun.file(join(root, "package.json")).json();
   for (const browser of only ? [only] : BROWSERS) {
-    const out = join(root, "dist", browser === "chrome" ? `${name}.zip` : `${name}-${browser}.zip`);
+    const out = join(root, "dist", `${name}-${browser}.zip`);
     console.log(`Wrote ${out} (${await zipDist(out, browser)} files)`);
   }
 }

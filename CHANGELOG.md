@@ -7,6 +7,11 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 
 [Changes since 0.0.7](https://github.com/kamui/polished-hacker-news/compare/v0.0.7...main)
 
+### Changed
+
+- The Chrome and Edge download in each release is now `polished-hacker-news-<version>-chrome.zip`,
+  named like the Firefox and Safari ones.
+
 ## 0.0.7 (2026-12-01)
 
 [Release](https://github.com/kamui/polished-hacker-news/releases/tag/v0.0.7) ·
