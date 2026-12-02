@@ -1,7 +1,8 @@
 # Store listing
 
-Copy for the Chrome Web Store and Microsoft Edge Add-ons dashboards. Both stores take the same
-`dist/polished-hacker-news.zip` (`bun run zip:chrome`) and the 1280×800 screenshots in this folder.
+Copy for the Chrome Web Store, Microsoft Edge Add-ons and addons.mozilla.org dashboards. Chrome
+and Edge take the same `dist/polished-hacker-news.zip` (`bun run zip:chrome`) and the 1280×800
+screenshots in this folder. addons.mozilla.org's own answers are in the last section.
 
 | File | Where it goes |
 | --- | --- |
@@ -68,3 +69,47 @@ English
 ## Notes for reviewers (Edge "Notes for certification")
 
 No account or setup is needed. Open https://news.ycombinator.com and the restyle applies. The two-slider button at the right of the header opens the settings; "Show the original design" there turns the restyle off. Voting and replying need a Hacker News account but are the site's own features, unchanged by the extension.
+
+## addons.mozilla.org
+
+Upload the release's `polished-hacker-news-<version>-firefox.zip`, not a local build, so that
+the source code below rebuilds it exactly. Name, summary (the short description above, under
+the 250-character limit) and description are the same as for Chrome.
+
+**Platforms.** Firefox and Firefox for Android.
+
+**Source code.** Answer yes: Bun bundles the scripts. Upload the release's **Source code
+(zip)**. Its `BUILDING.md` gives the build steps.
+
+**Add-on URL.** `polished-hacker-news`.
+
+**This add-on is experimental / requires payment.** Leave both unticked.
+
+**Categories.** Appearance, and Feeds, News & Blogging. Social & Communication is a possible
+third, for the comment threads.
+
+**Support website.** https://github.com/kamui/polished-hacker-news/issues
+
+**Licence.** MIT.
+
+**Privacy policy.** Not required, since the add-on collects and sends nothing; the manifest
+declares no data collection (`data_collection_permissions` is `none`). If you add one anyway,
+paste this:
+
+> Polished Hacker News makes no network requests and collects nothing. It runs only on
+> news.ycombinator.com. Display settings are saved with the browser's extension storage, which
+> Firefox Sync carries between your devices if you have it turned on. The ids of stories you
+> have opened, with the comment count and newest comment id at your last visit, are stored on
+> your device and dropped after 120 days without a visit.
+
+**Notes to reviewer.**
+
+> No account or setup is needed. Open https://news.ycombinator.com and the restyle applies. The
+> two-slider button at the right of the header opens the settings; "Show the original design"
+> there turns the restyle off. Voting and replying need a Hacker News account but are the
+> site's own features, unchanged by the extension.
+>
+> To rebuild the submitted zip, follow BUILDING.md in the source code with Bun 1.4.5: `bun
+> install --frozen-lockfile`, then `bun run build:firefox` writes `dist/firefox/`, the files in
+> the zip. Nothing is minified. The bundled fonts (Inter, Source Serif 4) and icons (Lucide)
+> come from npm packages listed in bun.lock; THIRD_PARTY_NOTICES.md gives their licences.
