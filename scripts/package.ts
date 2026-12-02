@@ -70,7 +70,7 @@ await rm(out, { recursive: true, force: true });
 await mkdir(out);
 
 const zips: [string, Map<string, Uint8Array>][] = [
-  [`${name}-${version}.zip`, chrome],
+  [`${name}-${version}-chrome.zip`, chrome],
   [`${name}-${version}-firefox.zip`, firefox],
   [`${name}-${version}-safari.zip`, safari],
 ];
@@ -90,7 +90,7 @@ await Bun.write(
 ${compare ? `\n${compare}\n` : ""}
 ${storeImages.map((image) => `\`${image}\``).join(" and ")} are the images for the store listing; they are not needed to use the extension.
 
-**Install.** Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg). To load this version by hand instead, download \`${name}-${version}.zip\`, unzip it, open \`chrome://extensions\` (or \`edge://extensions\`), turn on Developer mode, choose **Load unpacked** and select the unzipped folder.
+**Install.** Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg). To load this version by hand instead, download \`${name}-${version}-chrome.zip\`, unzip it, open \`chrome://extensions\` (or \`edge://extensions\`), turn on Developer mode, choose **Load unpacked** and select the unzipped folder.
 
 **Firefox.** \`${name}-${version}-firefox.zip\` is for Firefox 140 or later. To try it, open \`about:debugging#/runtime/this-firefox\`, choose **Load Temporary Add-on** and select the zip. Firefox removes it when it restarts, since only add-ons signed by addons.mozilla.org stay installed. [BUILDING.md](https://github.com/kamui/polished-hacker-news/blob/v${version}/BUILDING.md) explains how to rebuild it from this release's source code.
 
