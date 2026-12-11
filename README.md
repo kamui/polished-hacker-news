@@ -30,15 +30,14 @@ Polished Hacker News is an independent project. It is not affiliated with Y Comb
 
 ## Install
 
-Get it from the [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg). Edge can install it from there too, once you allow extensions from other stores when Edge asks.
+- **Chrome:** [Chrome Web Store](https://chromewebstore.google.com/detail/polished-hacker-news/cnpddmnegjilglmonidfbjflhfhahepg)
+- **Firefox:** [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/polished-hacker-news/)
 
-For Firefox 140 or later, each [release](https://github.com/kamui/polished-hacker-news/releases) has a
-`polished-hacker-news-<version>-firefox.zip`. It is not on addons.mozilla.org yet, so Firefox
-keeps it only until it restarts: open `about:debugging#/runtime/this-firefox`, choose
-**Load Temporary Add-on**, and select the zip.
+Edge can install it from the Chrome Web Store once you allow extensions from other stores when Edge asks.
 
 Safari 18.2 or later installs extensions from apps, and this one isn't on the App Store yet.
-Each release has a `polished-hacker-news-<version>-safari.zip`, the file App Store Connect
+Each [release](https://github.com/kamui/polished-hacker-news/releases) has a
+`polished-hacker-news-<version>-safari.zip`, the file App Store Connect
 packages into that app. Once it is installed, turn it on in Safari's settings, then allow it
 on news.ycombinator.com. Safari doesn't give an extension any site at install, so allow the
 site when Safari asks, or in the extension's website permissions in Safari's settings.

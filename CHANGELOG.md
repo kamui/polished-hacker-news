@@ -7,6 +7,10 @@ Versions match the `version` in `src/manifest.json` and the `v*` tags.
 
 [Changes since 0.0.7](https://github.com/kamui/polished-hacker-news/compare/v0.0.7...main)
 
+### Added
+
+- Install Polished Hacker News directly from [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/polished-hacker-news/).
+
 ### Changed
 
 - The Chrome and Edge download in each release is now `polished-hacker-news-<version>-chrome.zip`,
